@@ -57,6 +57,26 @@ async def client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
 
 
 @pytest.fixture(scope="session")
+async def app_pool(app: FastAPI) -> asyncpg.Pool:
+    """The API's own `app_user` pool: non-superuser, NOBYPASSRLS."""
+    pool: asyncpg.Pool = app.state.ctx.pools.app
+    return pool
+
+
+@pytest.fixture(scope="session")
 async def admin(settings: Settings, database: None) -> AsyncIterator[asyncpg.Pool]:
-    async with asyncpg.create_pool(settings.admin_database_url, min_size=1, max_size=4) as pool:
+    async with asyncpg.create_pool(
+        settings.admin_database_url, min_size=1, max_size=4, server_settings={"timezone": "UTC"}
+    ) as pool:
         yield pool
+
+
+@pytest.fixture(autouse=True)
+async def clean_usage_tables(admin: asyncpg.Pool) -> None:
+    await admin.execute("TRUNCATE usage_events, usage_hourly_deltas, usage_hourly RESTART IDENTITY")
+
+
+@pytest.fixture(scope="session")
+async def api_keys(admin: asyncpg.Pool) -> dict[int, str]:
+    rows = await admin.fetch("SELECT id, demo_api_key(id) AS api_key FROM tenants")
+    return {row["id"]: row["api_key"] for row in rows}

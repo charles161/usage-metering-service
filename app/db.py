@@ -1,7 +1,10 @@
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
 import asyncpg
+from asyncpg.pool import PoolConnectionProxy
 
 from app.config import Settings
 
@@ -38,3 +41,16 @@ async def open_pools(settings: Settings) -> Pools:
         server_settings=server_settings,
     )
     return Pools(app=app, admin=admin)
+
+
+@asynccontextmanager
+async def tenant_transaction(
+    pool: asyncpg.Pool, tenant_id: int
+) -> AsyncIterator[PoolConnectionProxy]:
+    """Yield a connection inside a transaction that row-level security scopes to one tenant.
+
+    The setting is transaction-local, so it cannot leak to the next user of a pooled connection.
+    """
+    async with pool.acquire() as conn, conn.transaction():
+        await conn.execute("SELECT set_config('app.current_tenant_id', $1, true)", str(tenant_id))
+        yield conn

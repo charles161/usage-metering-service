@@ -11,4 +11,13 @@ class Settings(BaseSettings):
     app_pool_max_size: int = 10
     admin_pool_max_size: int = 2
 
+    # Events are accepted for [now - retention_days, now + max_future_skew_seconds]; weekly
+    # partitions are kept in place for that window plus partition_lookahead_days.
+    retention_days: int = 90
+    max_future_skew_seconds: int = 3600
+    partition_lookahead_days: int = 14
+
+    api_key_cache_ttl_seconds: float = 60.0
+    api_key_cache_max_size: int = 10_000
+
     demo_tenants: int = 0
