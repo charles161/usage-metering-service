@@ -43,7 +43,7 @@ async def ensure_partitions(conn: asyncpg.Connection | asyncpg.Pool, settings: S
     )
 
 
-async def _seed_demo_tenants(conn: asyncpg.Connection, tenant_count: int) -> None:
+async def seed_demo_tenants(conn: asyncpg.Connection, tenant_count: int) -> None:
     await conn.execute(DEMO_TENANTS_SQL.read_text())
     await conn.execute("SELECT seed_demo_tenants($1)", tenant_count)
 
@@ -56,7 +56,7 @@ async def migrate(settings: Settings) -> None:
         await _set_app_user_password(conn, settings.app_database_url)
         await ensure_partitions(conn, settings)
         if settings.demo_tenants > 0:
-            await _seed_demo_tenants(conn, settings.demo_tenants)
+            await seed_demo_tenants(conn, settings.demo_tenants)
     finally:
         await conn.close()
 
