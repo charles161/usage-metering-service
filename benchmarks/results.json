@@ -1,0 +1,273 @@
+{
+  "run_at": "2026-12-11T18:06:03+00:00",
+  "machine": {
+    "cpus": 8,
+    "memory_gib": 31
+  },
+  "api_workers": 4,
+  "warmed_bytes": 2819645440,
+  "dataset": {
+    "usage_events_rows": 50000000,
+    "whale_tenant_rows": 4309402,
+    "earliest_event": "2026-09-12T17:00:00.678413+00:00",
+    "latest_event": "2026-12-11T16:59:59.910546+00:00",
+    "partitions": 16,
+    "usage_events_heap_bytes": 3828072448,
+    "usage_events_index_bytes": 4511596544,
+    "usage_events_total_bytes": 8341200896,
+    "usage_events_indexes": {
+      "CREATE INDEX usage_events_tenant_time_idx ON ONLY public.usage_events USING btree (tenant_id, occurred_at DESC, id DESC)": 2028085248,
+      "CREATE UNIQUE INDEX usage_events_idempotency_key ON ONLY public.usage_events USING btree (tenant_id, event_id, occurred_at)": 2483511296
+    },
+    "usage_hourly_rows": 6805302,
+    "usage_hourly_total_bytes": 1086218240,
+    "usage_hourly_deltas_total_bytes": 16384,
+    "database_bytes": 9436634135,
+    "tiers": [
+      {
+        "tier": "enterprise",
+        "tenants": 10,
+        "events": 20007949
+      },
+      {
+        "tier": "growth",
+        "tenants": 90,
+        "events": 17495950
+      },
+      {
+        "tier": "starter",
+        "tenants": 900,
+        "events": 12496101
+      }
+    ],
+    "postgres_version": "16.16 (Debian 16.16-1.pgdg13+1)"
+  },
+  "live_hour": {
+    "raw_events_in_partial_hours": 1348949,
+    "requests": 20,
+    "requests_per_second": 0.7,
+    "p50_ms": 1315.52,
+    "p95_ms": 1498.51,
+    "p99_ms": 1586.86,
+    "max_ms": 1586.86
+  },
+  "serial_reads": {
+    "GET /v1/usage/summary (30 days)": {
+      "requests": 300,
+      "requests_per_second": 20.0,
+      "p50_ms": 3.88,
+      "p95_ms": 5.69,
+      "p99_ms": 8.71,
+      "max_ms": 17.41
+    },
+    "GET /v1/usage/summary (sub-hour edges)": {
+      "requests": 300,
+      "requests_per_second": 20.0,
+      "p50_ms": 6.56,
+      "p95_ms": 74.01,
+      "p99_ms": 260.47,
+      "max_ms": 2601.35
+    },
+    "GET /v1/usage/timeseries (90 days, daily)": {
+      "requests": 300,
+      "requests_per_second": 20.0,
+      "p50_ms": 10.52,
+      "p95_ms": 16.23,
+      "p99_ms": 28.23,
+      "max_ms": 35.57
+    },
+    "GET /v1/usage/events (first page of 50)": {
+      "requests": 300,
+      "requests_per_second": 20.0,
+      "p50_ms": 3.21,
+      "p95_ms": 4.69,
+      "p99_ms": 5.9,
+      "max_ms": 12.61
+    },
+    "GET /v1/usage/events (pages 2-301 by cursor)": {
+      "requests": 300,
+      "requests_per_second": 20.0,
+      "p50_ms": 3.01,
+      "p95_ms": 4.69,
+      "p99_ms": 5.39,
+      "max_ms": 32.92
+    }
+  },
+  "write_only": {
+    "writers": 16,
+    "readers": 0,
+    "batch_size": 200,
+    "client_processes": 6,
+    "target_batches_per_second": null,
+    "target_reads_per_second": null,
+    "elapsed_seconds": 20.03,
+    "requests": 8182,
+    "requests_per_second": 408.5,
+    "errors": 0,
+    "distinct_events_sent": 1554600,
+    "events_accepted": 1554600,
+    "duplicates_rejected": 81800,
+    "events_per_second": 77608.2,
+    "endpoints": {
+      "POST /v1/events/batch": {
+        "requests": 8182,
+        "requests_per_second": 408.5,
+        "p50_ms": 32.23,
+        "p95_ms": 63.68,
+        "p99_ms": 89.58,
+        "max_ms": 179.89
+      }
+    },
+    "wal_bytes": 876011600,
+    "wal_bytes_per_event": 563,
+    "max_pending_deltas": 52042,
+    "max_oldest_pending_seconds": 17.13
+  },
+  "mixed": {
+    "writers": 16,
+    "readers": 32,
+    "batch_size": 200,
+    "client_processes": 6,
+    "target_batches_per_second": null,
+    "target_reads_per_second": null,
+    "elapsed_seconds": 30.18,
+    "requests": 8249,
+    "requests_per_second": 273.3,
+    "errors": 0,
+    "distinct_events_sent": 714600,
+    "events_accepted": 714600,
+    "duplicates_rejected": 37000,
+    "events_per_second": 23675.9,
+    "endpoints": {
+      "GET /v1/usage/events (keyset page of 50)": {
+        "requests": 1594,
+        "requests_per_second": 52.8,
+        "p50_ms": 65.82,
+        "p95_ms": 146.08,
+        "p99_ms": 305.82,
+        "max_ms": 1290.84
+      },
+      "GET /v1/usage/summary (30 days)": {
+        "requests": 1583,
+        "requests_per_second": 52.4,
+        "p50_ms": 244.87,
+        "p95_ms": 684.88,
+        "p99_ms": 1413.2,
+        "max_ms": 2093.29
+      },
+      "GET /v1/usage/summary (sub-hour edges)": {
+        "requests": 429,
+        "requests_per_second": 14.2,
+        "p50_ms": 141.89,
+        "p95_ms": 488.52,
+        "p99_ms": 1066.52,
+        "max_ms": 1779.19
+      },
+      "GET /v1/usage/timeseries (90 days, daily)": {
+        "requests": 885,
+        "requests_per_second": 29.3,
+        "p50_ms": 277.27,
+        "p95_ms": 694.76,
+        "p99_ms": 970.22,
+        "max_ms": 1958.01
+      },
+      "POST /v1/events/batch": {
+        "requests": 3758,
+        "requests_per_second": 124.5,
+        "p50_ms": 101.9,
+        "p95_ms": 249.93,
+        "p99_ms": 623.35,
+        "max_ms": 1935.96
+      }
+    },
+    "wal_bytes": 396037928,
+    "wal_bytes_per_event": 554,
+    "max_pending_deltas": 74383,
+    "max_oldest_pending_seconds": 43.07
+  },
+  "paced": {
+    "writers": 16,
+    "readers": 32,
+    "batch_size": 200,
+    "client_processes": 6,
+    "target_batches_per_second": 50.0,
+    "target_reads_per_second": 200,
+    "elapsed_seconds": 30.01,
+    "requests": 7573,
+    "requests_per_second": 252.4,
+    "errors": 0,
+    "distinct_events_sent": 299000,
+    "events_accepted": 299000,
+    "duplicates_rejected": 15600,
+    "events_per_second": 9964.2,
+    "endpoints": {
+      "GET /v1/usage/events (keyset page of 50)": {
+        "requests": 2096,
+        "requests_per_second": 69.8,
+        "p50_ms": 6.43,
+        "p95_ms": 14.89,
+        "p99_ms": 23.39,
+        "max_ms": 114.5
+      },
+      "GET /v1/usage/summary (30 days)": {
+        "requests": 2060,
+        "requests_per_second": 68.6,
+        "p50_ms": 7.61,
+        "p95_ms": 16.17,
+        "p99_ms": 24.23,
+        "max_ms": 73.23
+      },
+      "GET /v1/usage/summary (sub-hour edges)": {
+        "requests": 622,
+        "requests_per_second": 20.7,
+        "p50_ms": 13.34,
+        "p95_ms": 42.59,
+        "p99_ms": 73.69,
+        "max_ms": 270.39
+      },
+      "GET /v1/usage/timeseries (90 days, daily)": {
+        "requests": 1222,
+        "requests_per_second": 40.7,
+        "p50_ms": 15.42,
+        "p95_ms": 28.19,
+        "p99_ms": 40.58,
+        "max_ms": 78.89
+      },
+      "POST /v1/events/batch": {
+        "requests": 1573,
+        "requests_per_second": 52.4,
+        "p50_ms": 16.9,
+        "p95_ms": 47.27,
+        "p99_ms": 95.85,
+        "max_ms": 623.93
+      }
+    },
+    "wal_bytes": 130665152,
+    "wal_bytes_per_event": 437,
+    "max_pending_deltas": 567,
+    "max_oldest_pending_seconds": 1.37
+  },
+  "integrity": {
+    "rows_before": 50133600,
+    "rows_after": 52701800,
+    "rows_added": 2568200,
+    "distinct_events_sent": 2568200,
+    "events_accepted_by_api": 2568200,
+    "duplicates_rejected": 134400,
+    "request_errors": 0,
+    "raw_quantity_sum": "4640333032409",
+    "rollup_quantity_sum": "4640333032409",
+    "raw_event_count": 52701800,
+    "rollup_event_count": 52701800,
+    "exactly_once": true,
+    "rollup_matches_raw": true
+  },
+  "plans": {
+    "Whale tenant, 30-day summary (usage_hourly + deltas)": "GroupAggregate  (cost=110.85..111.06 rows=4 width=38) (actual time=1.708..1.726 rows=4 loops=1)\n  Group Key: m.id\n  Buffers: shared hit=948\n  ->  Merge Left Join  (cost=110.85..110.95 rows=4 width=86) (actual time=1.699..1.704 rows=4 loops=1)\n        Merge Cond: (m.id = u.metric_id)\n        Buffers: shared hit=948\n        ->  Sort  (cost=1.08..1.09 rows=4 width=22) (actual time=0.015..0.016 rows=4 loops=1)\n              Sort Key: m.id\n              Sort Method: quicksort  Memory: 25kB\n              Buffers: shared hit=1\n              ->  Seq Scan on metrics m  (cost=0.00..1.04 rows=4 width=22) (actual time=0.008..0.009 rows=4 loops=1)\n                    Buffers: shared hit=1\n        ->  Sort  (cost=109.77..109.79 rows=7 width=66) (actual time=1.680..1.682 rows=4 loops=1)\n              Sort Key: u.metric_id\n              Sort Method: quicksort  Memory: 25kB\n              Buffers: shared hit=947\n              ->  Subquery Scan on u  (cost=109.43..109.68 rows=7 width=66) (actual time=1.667..1.679 rows=4 loops=1)\n                    Buffers: shared hit=947\n                    ->  Append  (cost=109.43..109.61 rows=7 width=66) (actual time=1.666..1.677 rows=4 loops=1)\n                          Buffers: shared hit=947\n                          ->  HashAggregate  (cost=109.43..109.49 rows=4 width=66) (actual time=1.666..1.667 rows=4 loops=1)\n                                Group Key: usage_hourly.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                Buffers: shared hit=947\n                                ->  Result  (cost=0.56..92.93 rows=2199 width=18) (actual time=0.022..1.178 rows=2880 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      Buffers: shared hit=947\n                                      ->  Index Only Scan using usage_hourly_pkey on usage_hourly  (cost=0.56..92.93 rows=2199 width=18) (actual time=0.018..0.937 rows=2880 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (bucket_hour >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                            Heap Fetches: 964\n                                            Buffers: shared hit=947\n                          ->  HashAggregate  (cost=0.02..0.04 rows=1 width=66) (actual time=0.006..0.006 rows=0 loops=1)\n                                Group Key: usage_hourly_deltas.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                ->  Result  (cost=0.01..0.01 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      ->  Seq Scan on usage_hourly_deltas  (cost=0.01..0.01 rows=1 width=18) (actual time=0.003..0.003 rows=0 loops=1)\n                                            Filter: ((bucket_hour >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-11 19:00:00+00'::timestamp with time zone) AND (tenant_id = 1))\n                          ->  Subquery Scan on \"*SELECT* 3\"  (cost=0.00..0.03 rows=1 width=66) (actual time=0.001..0.001 rows=0 loops=1)\n                                ->  HashAggregate  (cost=0.00..0.01 rows=1 width=42) (actual time=0.001..0.001 rows=0 loops=1)\n                                      Group Key: metric_id\n                                      Batches: 1  Memory Usage: 24kB\n                                      ->  Result  (cost=0.00..0.00 rows=0 width=0) (actual time=0.000..0.000 rows=0 loops=1)\n                                            One-Time Filter: false\n                          ->  Subquery Scan on \"*SELECT* 4\"  (cost=0.00..0.03 rows=1 width=66) (actual time=0.001..0.001 rows=0 loops=1)\n                                ->  HashAggregate  (cost=0.00..0.01 rows=1 width=42) (actual time=0.000..0.001 rows=0 loops=1)\n                                      Group Key: metric_id\n                                      Batches: 1  Memory Usage: 24kB\n                                      ->  Result  (cost=0.00..0.00 rows=0 width=0) (actual time=0.000..0.000 rows=0 loops=1)\n                                            One-Time Filter: false\nPlanning Time: 0.458 ms\nExecution Time: 1.826 ms",
+    "Whale tenant, 90-day daily timeseries": "Sort  (cost=567.10..568.75 rows=661 width=26) (actual time=6.740..6.757 rows=360 loops=1)\n  Sort Key: (date_bin('1 day'::interval, \"*SELECT* 1\".bucket_hour, '2000-01-01 00:00:00+00'::timestamp with time zone)), \"*SELECT* 1\".metric_id\n  Sort Method: quicksort  Memory: 44kB\n  Buffers: shared hit=1020\n  ->  HashAggregate  (cost=521.27..536.14 rows=661 width=26) (actual time=6.493..6.646 rows=360 loops=1)\n        Group Key: date_bin('1 day'::interval, \"*SELECT* 1\".bucket_hour, '2000-01-01 00:00:00+00'::timestamp with time zone), \"*SELECT* 1\".metric_id\n        Batches: 1  Memory Usage: 169kB\n        Buffers: shared hit=1020\n        ->  Result  (cost=0.56..455.20 rows=6607 width=26) (actual time=0.024..4.874 rows=8620 loops=1)\n              Buffers: shared hit=1020\n              ->  Append  (cost=0.56..372.61 rows=6607 width=26) (actual time=0.024..3.882 rows=8620 loops=1)\n                    Buffers: shared hit=1020\n                    ->  Subquery Scan on \"*SELECT* 1\"  (cost=0.56..339.55 rows=6606 width=26) (actual time=0.023..3.353 rows=8620 loops=1)\n                          Buffers: shared hit=1020\n                          ->  Result  (cost=0.56..273.49 rows=6606 width=26) (actual time=0.023..2.616 rows=8620 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=1020\n                                ->  Index Only Scan using usage_hourly_pkey on usage_hourly  (cost=0.56..273.49 rows=6606 width=26) (actual time=0.020..1.894 rows=8620 loops=1)\n                                      Index Cond: ((tenant_id = 1) AND (bucket_hour >= '2026-09-13 00:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-12 00:00:00+00'::timestamp with time zone))\n                                      Heap Fetches: 964\n                                      Buffers: shared hit=1020\n                    ->  Subquery Scan on \"*SELECT* 2\"  (cost=0.01..0.02 rows=1 width=26) (actual time=0.008..0.008 rows=0 loops=1)\n                          ->  Result  (cost=0.01..0.01 rows=1 width=26) (actual time=0.008..0.008 rows=0 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                ->  Seq Scan on usage_hourly_deltas  (cost=0.01..0.01 rows=1 width=26) (actual time=0.005..0.005 rows=0 loops=1)\n                                      Filter: ((bucket_hour >= '2026-09-13 00:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-12 00:00:00+00'::timestamp with time zone) AND (tenant_id = 1))\nPlanning Time: 0.203 ms\nExecution Time: 6.818 ms",
+    "Whale tenant, raw event drill-down (first keyset page, 30-day window)": "Limit  (cost=2.15..7.92 rows=51 width=74) (actual time=0.021..0.060 rows=51 loops=1)\n  Buffers: shared hit=54\n  ->  Append  (cost=2.15..314798.59 rows=2784107 width=74) (actual time=0.020..0.056 rows=51 loops=1)\n        Buffers: shared hit=54\n        ->  Result  (cost=0.43..103498.91 rows=1562341 width=74) (actual time=0.020..0.052 rows=51 loops=1)\n              One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n              Buffers: shared hit=54\n              ->  Index Scan using usage_events_2026w50_tenant_id_occurred_at_id_idx on usage_events_2026w50 usage_events_5  (cost=0.43..103498.91 rows=1562341 width=74) (actual time=0.017..0.044 rows=51 loops=1)\n                    Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at <= '2026-12-11 19:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) < ROW('2026-12-11 19:00:00+00'::timestamp with time zone, '0'::bigint)))\n                    Buffers: shared hit=54\n        ->  Result  (cost=0.43..50546.74 rows=337469 width=74) (never executed)\n              One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n              ->  Index Scan using usage_events_2026w49_tenant_id_occurred_at_id_idx on usage_events_2026w49 usage_events_4  (cost=0.43..50546.74 rows=337469 width=74) (never executed)\n                    Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at <= '2026-12-11 19:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) < ROW('2026-12-11 19:00:00+00'::timestamp with time zone, '0'::bigint)))\n        ->  Result  (cost=0.43..50464.21 rows=344711 width=74) (never executed)\n              One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n              ->  Index Scan using usage_events_2026w48_tenant_id_occurred_at_id_idx on usage_events_2026w48 usage_events_3  (cost=0.43..50464.21 rows=344711 width=74) (never executed)\n                    Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at <= '2026-12-11 19:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) < ROW('2026-12-11 19:00:00+00'::timestamp with time zone, '0'::bigint)))\n        ->  Result  (cost=0.43..50110.48 rows=333180 width=74) (never executed)\n              One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n              ->  Index Scan using usage_events_2026w47_tenant_id_occurred_at_id_idx on usage_events_2026w47 usage_events_2  (cost=0.43..50110.48 rows=333180 width=74) (never executed)\n                    Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at <= '2026-12-11 19:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) < ROW('2026-12-11 19:00:00+00'::timestamp with time zone, '0'::bigint)))\n        ->  Result  (cost=0.43..46257.71 rows=206406 width=74) (never executed)\n              One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n              ->  Index Scan using usage_events_2026w46_tenant_id_occurred_at_id_idx on usage_events_2026w46 usage_events_1  (cost=0.43..46257.71 rows=206406 width=74) (never executed)\n                    Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at <= '2026-12-11 19:00:00+00'::timestamp with time zone) AND (ROW(occurred_at, id) < ROW('2026-12-11 19:00:00+00'::timestamp with time zone, '0'::bigint)))\nPlanning Time: 0.340 ms\nExecution Time: 0.108 ms",
+    "Whale tenant, summary with sub-hour edges ending now (live hour, after the load)": "GroupAggregate  (cost=5.14..74579.54 rows=4 width=38) (actual time=362.466..396.295 rows=4 loops=1)\n  Group Key: m.id\n  Buffers: shared hit=25595\n  ->  Nested Loop Left Join  (cost=5.14..74579.43 rows=4 width=86) (actual time=0.217..396.275 rows=12 loops=1)\n        Join Filter: (u.metric_id = m.id)\n        Rows Removed by Join Filter: 36\n        Buffers: shared hit=25595\n        ->  Index Scan using metrics_pkey on metrics m  (cost=0.13..3.49 rows=4 width=22) (actual time=0.016..0.023 rows=4 loops=1)\n              Buffers: shared hit=2\n        ->  Materialize  (cost=5.01..74575.19 rows=13 width=66) (actual time=0.050..99.060 rows=12 loops=4)\n              Buffers: shared hit=25593\n              ->  Subquery Scan on u  (cost=5.01..74575.13 rows=13 width=66) (actual time=0.197..396.228 rows=12 loops=1)\n                    Buffers: shared hit=25593\n                    ->  Append  (cost=5.01..74575.00 rows=13 width=66) (actual time=0.196..396.224 rows=12 loops=1)\n                          Buffers: shared hit=25593\n                          ->  HashAggregate  (cost=5.01..5.07 rows=4 width=66) (actual time=0.196..0.198 rows=4 loops=1)\n                                Group Key: usage_hourly.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                Buffers: shared hit=99\n                                ->  Result  (cost=0.56..4.45 rows=75 width=18) (actual time=0.023..0.160 rows=104 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      Buffers: shared hit=99\n                                      ->  Index Only Scan using usage_hourly_pkey on usage_hourly  (cost=0.56..4.45 rows=75 width=18) (actual time=0.018..0.142 rows=104 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (bucket_hour >= '2026-12-10 16:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-11 18:00:00+00'::timestamp with time zone))\n                                            Heap Fetches: 104\n                                            Buffers: shared hit=99\n                          ->  HashAggregate  (cost=0.02..0.04 rows=1 width=66) (actual time=0.007..0.008 rows=0 loops=1)\n                                Group Key: usage_hourly_deltas.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                ->  Result  (cost=0.01..0.01 rows=1 width=18) (actual time=0.006..0.007 rows=0 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      ->  Seq Scan on usage_hourly_deltas  (cost=0.01..0.01 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)\n                                            Filter: ((bucket_hour >= '2026-12-10 16:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-12-11 18:00:00+00'::timestamp with time zone) AND (tenant_id = 1))\n                          ->  Subquery Scan on \"*SELECT* 3\"  (cost=1436.89..1436.99 rows=4 width=66) (actual time=0.681..0.685 rows=4 loops=1)\n                                Buffers: shared hit=386\n                                ->  HashAggregate  (cost=1436.89..1436.94 rows=4 width=42) (actual time=0.680..0.682 rows=4 loops=1)\n                                      Group Key: usage_events.metric_id\n                                      Batches: 1  Memory Usage: 24kB\n                                      Buffers: shared hit=386\n                                      ->  Result  (cost=0.43..1427.30 rows=1279 width=10) (actual time=0.047..0.585 rows=381 loops=1)\n                                            One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                            Buffers: shared hit=386\n                                            ->  Index Scan using usage_events_2026w50_tenant_id_occurred_at_id_idx on usage_events_2026w50 usage_events  (cost=0.43..1427.30 rows=1279 width=10) (actual time=0.046..0.549 rows=381 loops=1)\n                                                  Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-12-10 15:48:59.91819+00'::timestamp with time zone) AND (occurred_at < '2026-12-10 16:00:00+00'::timestamp with time zone))\n                                                  Buffers: shared hit=386\n                          ->  Subquery Scan on \"*SELECT* 4\"  (cost=73131.72..73132.84 rows=4 width=66) (actual time=361.513..395.328 rows=4 loops=1)\n                                Buffers: shared hit=25108\n                                ->  Finalize GroupAggregate  (cost=73131.72..73132.79 rows=4 width=42) (actual time=361.511..395.326 rows=4 loops=1)\n                                      Group Key: usage_events_1.metric_id\n                                      Buffers: shared hit=25108\n                                      ->  Gather Merge  (cost=73131.72..73132.66 rows=8 width=42) (actual time=361.498..395.308 rows=12 loops=1)\n                                            Workers Planned: 2\n                                            Workers Launched: 2\n                                            Buffers: shared hit=25108\n                                            ->  Sort  (cost=72131.70..72131.71 rows=4 width=42) (actual time=355.694..355.697 rows=4 loops=3)\n                                                  Sort Key: usage_events_1.metric_id\n                                                  Sort Method: quicksort  Memory: 25kB\n                                                  Buffers: shared hit=25108\n                                                  Worker 0:  Sort Method: quicksort  Memory: 25kB\n                                                  Worker 1:  Sort Method: quicksort  Memory: 25kB\n                                                  ->  Partial HashAggregate  (cost=72131.61..72131.66 rows=4 width=42) (actual time=355.656..355.659 rows=4 loops=3)\n                                                        Group Key: usage_events_1.metric_id\n                                                        Batches: 1  Memory Usage: 24kB\n                                                        Buffers: shared hit=25094\n                                                        Worker 0:  Batches: 1  Memory Usage: 24kB\n                                                        Worker 1:  Batches: 1  Memory Usage: 24kB\n                                                        ->  Parallel Append  (cost=14676.30..69738.12 rows=319132 width=10) (actual time=113.333..286.342 rows=449518 loops=3)\n                                                              Buffers: shared hit=25094\n                                                              ->  Result  (cost=14676.30..69738.12 rows=319132 width=10) (actual time=113.332..257.644 rows=449518 loops=3)\n                                                                    One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                                                    Buffers: shared hit=25094\n                                                                    ->  Parallel Bitmap Heap Scan on usage_events_2026w50 usage_events_2  (cost=14676.30..69738.12 rows=319132 width=10) (actual time=113.328..222.288 rows=449518 loops=3)\n                                                                          Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-12-11 18:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 18:05:59.91819+00'::timestamp with time zone))\n                                                                          Heap Blocks: exact=6087\n                                                                          Buffers: shared hit=25094\n                                                                          ->  Bitmap Index Scan on usage_events_2026w50_tenant_id_occurred_at_id_idx  (cost=0.00..14484.81 rows=765918 width=0) (actual time=115.561..115.561 rows=1348554 loops=1)\n                                                                                Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-12-11 18:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 18:05:59.91819+00'::timestamp with time zone))\n                                                                                Buffers: shared hit=8792\nPlanning Time: 0.677 ms\nExecution Time: 396.537 ms",
+    "Whale tenant, summary with sub-hour edges (3 days 4 h 23 min, two weeks ago)": "GroupAggregate  (cost=13.18..3305.25 rows=4 width=38) (actual time=4.893..4.908 rows=4 loops=1)\n  Group Key: m.id\n  Buffers: shared hit=2758\n  ->  Nested Loop Left Join  (cost=13.18..3305.14 rows=4 width=86) (actual time=0.165..4.893 rows=12 loops=1)\n        Join Filter: (u.metric_id = m.id)\n        Rows Removed by Join Filter: 36\n        Buffers: shared hit=2758\n        ->  Index Scan using metrics_pkey on metrics m  (cost=0.13..3.49 rows=4 width=22) (actual time=0.007..0.009 rows=4 loops=1)\n              Buffers: shared hit=2\n        ->  Materialize  (cost=13.05..3300.90 rows=13 width=66) (actual time=0.039..1.219 rows=12 loops=4)\n              Buffers: shared hit=2756\n              ->  Subquery Scan on u  (cost=13.05..3300.84 rows=13 width=66) (actual time=0.155..4.866 rows=12 loops=1)\n                    Buffers: shared hit=2756\n                    ->  Append  (cost=13.05..3300.71 rows=13 width=66) (actual time=0.154..4.863 rows=12 loops=1)\n                          Buffers: shared hit=2756\n                          ->  HashAggregate  (cost=13.05..13.11 rows=4 width=66) (actual time=0.154..0.156 rows=4 loops=1)\n                                Group Key: usage_hourly.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                Buffers: shared hit=10\n                                ->  Result  (cost=0.56..11.30 rows=233 width=18) (actual time=0.021..0.094 rows=300 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      Buffers: shared hit=10\n                                      ->  Index Only Scan using usage_hourly_pkey on usage_hourly  (cost=0.56..11.30 rows=233 width=18) (actual time=0.018..0.068 rows=300 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (bucket_hour >= '2026-11-24 14:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-11-27 17:00:00+00'::timestamp with time zone))\n                                            Heap Fetches: 0\n                                            Buffers: shared hit=10\n                          ->  HashAggregate  (cost=0.02..0.04 rows=1 width=66) (actual time=0.005..0.005 rows=0 loops=1)\n                                Group Key: usage_hourly_deltas.metric_id\n                                Batches: 1  Memory Usage: 24kB\n                                ->  Result  (cost=0.01..0.01 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)\n                                      One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                      ->  Seq Scan on usage_hourly_deltas  (cost=0.01..0.01 rows=1 width=18) (actual time=0.003..0.004 rows=0 loops=1)\n                                            Filter: ((bucket_hour >= '2026-11-24 14:00:00+00'::timestamp with time zone) AND (bucket_hour < '2026-11-27 17:00:00+00'::timestamp with time zone) AND (tenant_id = 1))\n                          ->  Subquery Scan on \"*SELECT* 3\"  (cost=2308.43..2308.53 rows=4 width=66) (actual time=3.634..3.637 rows=4 loops=1)\n                                Buffers: shared hit=1939\n                                ->  HashAggregate  (cost=2308.43..2308.48 rows=4 width=42) (actual time=3.633..3.635 rows=4 loops=1)\n                                      Group Key: usage_events.metric_id\n                                      Batches: 1  Memory Usage: 24kB\n                                      Buffers: shared hit=1939\n                                      ->  Result  (cost=39.56..2292.53 rows=2119 width=10) (actual time=0.741..3.309 rows=1977 loops=1)\n                                            One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                            Buffers: shared hit=1939\n                                            ->  Bitmap Heap Scan on usage_events_2026w48 usage_events  (cost=39.56..2292.53 rows=2119 width=10) (actual time=0.740..3.142 rows=1977 loops=1)\n                                                  Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-24 13:01:52.91819+00'::timestamp with time zone) AND (occurred_at < '2026-11-24 14:00:00+00'::timestamp with time zone))\n                                                  Heap Blocks: exact=1926\n                                                  Buffers: shared hit=1939\n                                                  ->  Bitmap Index Scan on usage_events_2026w48_tenant_id_occurred_at_id_idx  (cost=0.00..39.02 rows=2119 width=0) (actual time=0.509..0.509 rows=1977 loops=1)\n                                                        Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-24 13:01:52.91819+00'::timestamp with time zone) AND (occurred_at < '2026-11-24 14:00:00+00'::timestamp with time zone))\n                                                        Buffers: shared hit=13\n                          ->  Subquery Scan on \"*SELECT* 4\"  (cost=978.87..978.97 rows=4 width=66) (actual time=1.060..1.062 rows=4 loops=1)\n                                Buffers: shared hit=807\n                                ->  HashAggregate  (cost=978.87..978.92 rows=4 width=42) (actual time=1.059..1.061 rows=4 loops=1)\n                                      Group Key: usage_events_1.metric_id\n                                      Batches: 1  Memory Usage: 24kB\n                                      Buffers: shared hit=807\n                                      ->  Result  (cost=0.43..972.34 rows=871 width=10) (actual time=0.020..0.929 rows=800 loops=1)\n                                            One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                            Buffers: shared hit=807\n                                            ->  Index Scan using usage_events_2026w48_tenant_id_occurred_at_id_idx on usage_events_2026w48 usage_events_1  (cost=0.43..972.34 rows=871 width=10) (actual time=0.017..0.862 rows=800 loops=1)\n                                                  Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-27 17:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-11-27 17:24:52.91819+00'::timestamp with time zone))\n                                                  Buffers: shared hit=807\nPlanning Time: 0.820 ms\nExecution Time: 5.072 ms",
+    "Naive baseline: the same 30-day summary computed from usage_events": "Finalize GroupAggregate  (cost=280343.24..280344.31 rows=4 width=18) (actual time=835.438..932.213 rows=4 loops=1)\n  Group Key: usage_events.metric_id\n  Buffers: shared hit=201009\n  ->  Gather Merge  (cost=280343.24..280344.17 rows=8 width=42) (actual time=835.408..932.179 rows=12 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=201009\n        ->  Sort  (cost=279343.21..279343.22 rows=4 width=42) (actual time=809.008..809.014 rows=4 loops=3)\n              Sort Key: usage_events.metric_id\n              Sort Method: quicksort  Memory: 25kB\n              Buffers: shared hit=201009\n              Worker 0:  Sort Method: quicksort  Memory: 25kB\n              Worker 1:  Sort Method: quicksort  Memory: 25kB\n              ->  Partial HashAggregate  (cost=279343.12..279343.17 rows=4 width=42) (actual time=808.973..808.979 rows=4 loops=3)\n                    Group Key: usage_events.metric_id\n                    Batches: 1  Memory Usage: 24kB\n                    Buffers: shared hit=200995\n                    Worker 0:  Batches: 1  Memory Usage: 24kB\n                    Worker 1:  Batches: 1  Memory Usage: 24kB\n                    ->  Parallel Append  (cost=6128.51..270641.92 rows=1160160 width=10) (actual time=60.555..673.838 rows=936132 loops=3)\n                          Buffers: shared hit=200995\n                          ->  Result  (cost=6273.64..45132.41 rows=143644 width=10) (actual time=78.143..380.949 rows=335246 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=37998\n                                ->  Parallel Bitmap Heap Scan on usage_events_2026w48 usage_events_3  (cost=6273.64..45132.41 rows=143644 width=10) (actual time=59.827..335.277 rows=335246 loops=1)\n                                      Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                      Buffers: shared hit=37998\n                                      ->  Bitmap Index Scan on usage_events_2026w48_tenant_id_occurred_at_id_idx  (cost=0.00..6187.44 rows=344745 width=0) (actual time=53.546..53.547 rows=335246 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                            Buffers: shared hit=1655\n                          ->  Result  (cost=6128.51..45217.47 rows=140626 width=10) (actual time=85.580..363.324 rows=349485 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=38287\n                                ->  Parallel Bitmap Heap Scan on usage_events_2026w49 usage_events_4  (cost=6128.51..45217.47 rows=140626 width=10) (actual time=67.468..315.640 rows=349485 loops=1)\n                                      Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                      Buffers: shared hit=38287\n                                      ->  Bitmap Index Scan on usage_events_2026w49_tenant_id_occurred_at_id_idx  (cost=0.00..6044.12 rows=337503 width=0) (actual time=61.252..61.252 rows=349485 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                            Buffers: shared hit=1660\n                          ->  Result  (cost=6063.91..44838.59 rows=138839 width=10) (actual time=36.867..213.068 rows=335372 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=37999\n                                ->  Parallel Bitmap Heap Scan on usage_events_2026w47 usage_events_2  (cost=6063.91..44838.59 rows=138839 width=10) (actual time=36.829..186.404 rows=335372 loops=1)\n                                      Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                      Buffers: shared hit=37999\n                                      ->  Bitmap Index Scan on usage_events_2026w47_tenant_id_occurred_at_id_idx  (cost=0.00..5980.59 rows=333213 width=0) (actual time=30.744..30.745 rows=335372 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                            Buffers: shared hit=1656\n                          ->  Result  (cost=3757.69..41607.88 rows=86011 width=10) (actual time=29.354..157.781 rows=201656 loops=1)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=37234\n                                ->  Parallel Bitmap Heap Scan on usage_events_2026w46 usage_events_1  (cost=3757.69..41607.88 rows=86011 width=10) (actual time=29.314..141.364 rows=201656 loops=1)\n                                      Recheck Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                      Buffers: shared hit=37234\n                                      ->  Bitmap Index Scan on usage_events_2026w46_tenant_id_occurred_at_id_idx  (cost=0.00..3706.07 rows=206427 width=0) (actual time=22.049..22.049 rows=201656 loops=1)\n                                            Index Cond: ((tenant_id = 1) AND (occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone))\n                                            Buffers: shared hit=997\n                          ->  Result  (cost=0.01..88044.78 rows=651040 width=10) (actual time=6.019..237.639 rows=528879 loops=3)\n                                One-Time Filter: ((NULLIF(current_setting('app.current_tenant_id'::text, true), ''::text))::integer = 1)\n                                Buffers: shared hit=49477\n                                ->  Parallel Seq Scan on usage_events_2026w50 usage_events_5  (cost=0.01..88044.78 rows=651040 width=10) (actual time=0.026..186.205 rows=528879 loops=3)\n                                      Filter: ((occurred_at >= '2026-11-11 19:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-11 19:00:00+00'::timestamp with time zone) AND (tenant_id = 1))\n                                      Rows Removed by Filter: 1234212\n                                      Buffers: shared hit=49477\nPlanning Time: 0.397 ms\nJIT:\n  Functions: 105\n  Options: Inlining false, Optimization false, Expressions true, Deforming true\n  Timing: Generation 6.389 ms, Inlining 0.000 ms, Optimization 2.139 ms, Emission 52.519 ms, Total 61.047 ms\nExecution Time: 934.255 ms"
+  }
+}
