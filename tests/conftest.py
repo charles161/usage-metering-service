@@ -67,7 +67,7 @@ async def app_pool(app: FastAPI) -> asyncpg.Pool:
 @pytest.fixture(scope="session")
 async def admin(settings: Settings, database: None) -> AsyncIterator[asyncpg.Pool]:
     async with asyncpg.create_pool(
-        settings.admin_database_url, min_size=1, max_size=4, server_settings={"timezone": "UTC"}
+        settings.admin_database_url, min_size=1, max_size=8, server_settings={"timezone": "UTC"}
     ) as pool:
         yield pool
 

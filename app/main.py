@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app import health, ingest
+from app import health, ingest, usage
 from app.auth import ApiKeyAuthenticator, TtlCache
 from app.compactor import run_compactor
 from app.config import Settings
@@ -42,4 +42,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Usage Metering Service", version="0.1.0", lifespan=lifespan)
     app.include_router(health.router)
     app.include_router(ingest.router)
+    app.include_router(usage.router)
     return app
