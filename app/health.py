@@ -17,9 +17,15 @@ class PoolStats(BaseModel):
     max_size: int
 
 
+class CompactionLag(BaseModel):
+    pending_deltas: int
+    oldest_pending_seconds: float
+
+
 class HealthResponse(BaseModel):
     status: str
     pools: dict[str, PoolStats]
+    compaction: CompactionLag
 
 
 def _pool_stats(pool: asyncpg.Pool) -> PoolStats:
@@ -32,10 +38,16 @@ async def health(state: State) -> HealthResponse:
     try:
         async with asyncio.timeout(HEALTH_TIMEOUT_SECONDS):
             await pools.app.fetchval("SELECT 1")
-            await pools.admin.fetchval("SELECT 1")
+            (lag,) = await pools.admin.fetch(
+                "SELECT count(*) AS pending_deltas,"
+                " COALESCE(EXTRACT(EPOCH FROM now() - min(created_at)), 0)::float8"
+                " AS oldest_pending_seconds"
+                " FROM usage_hourly_deltas"
+            )
     except (asyncpg.PostgresError, asyncpg.InterfaceError, OSError, TimeoutError) as error:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "database unavailable") from error
     return HealthResponse(
         status="ok",
         pools={"app": _pool_stats(pools.app), "admin": _pool_stats(pools.admin)},
+        compaction=CompactionLag(**lag),
     )
