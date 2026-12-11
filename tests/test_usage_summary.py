@@ -220,7 +220,7 @@ async def test_summary_rejects_invalid_windows(
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize("path", ["/v1/usage/summary", "/v1/usage/timeseries"])
+@pytest.mark.parametrize("path", ["/v1/usage/summary", "/v1/usage/timeseries", "/v1/usage/events"])
 async def test_usage_endpoints_require_an_api_key(client: httpx.AsyncClient, path: str) -> None:
     params = {"from": "2026-12-01T00:00:00Z", "to": "2026-12-02T00:00:00Z"}
 

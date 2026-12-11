@@ -1,16 +1,19 @@
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Final, Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, JsonValue
 
+from app.cursor import EventCursor
 from app.db import tenant_transaction
 from app.deps import State, TenantId
 from app.metrics import METRIC_IDS, Metric
 
 router = APIRouter(prefix="/v1/usage", tags=["usage"])
 
+METRIC_NAMES: Final = {metric_id: metric for metric, metric_id in METRIC_IDS.items()}
 MAX_TIMESERIES_SPAN: Final = {"hour": timedelta(days=31), "day": timedelta(days=366)}
 
 # Exact for any [from, to): whole hours come from the rollup plus not-yet-compacted deltas, and
@@ -64,6 +67,21 @@ JOIN metrics m ON m.id = u.metric_id
 WHERE $4::smallint IS NULL OR u.metric_id = $4
 GROUP BY bucket, m.id
 ORDER BY bucket, m.id
+"""
+
+# Keyset pagination: no OFFSET, so page 1,000 costs the same as page 1. The plain bounds on
+# occurred_at prune partitions; the row comparison positions the index scan just past the cursor.
+#   $1 tenant   $2 from   $3 upper occurred_at   $4 upper id (exclusive pair)   $5 metric   $6 limit
+EVENTS_PAGE: Final = """
+SELECT id, event_id, metric_id, quantity, occurred_at, metadata
+FROM usage_events
+WHERE tenant_id = $1
+  AND occurred_at >= $2
+  AND occurred_at <= $3
+  AND (occurred_at, id) < ($3, $4)
+  AND ($5::smallint IS NULL OR metric_id = $5)
+ORDER BY occurred_at DESC, id DESC
+LIMIT $6
 """
 
 
@@ -137,6 +155,19 @@ class TimeseriesResponse(BaseModel):
     buckets: list[Bucket]
 
 
+class UsageEvent(BaseModel):
+    event_id: UUID
+    metric: Metric
+    quantity: int
+    occurred_at: datetime
+    metadata: dict[str, JsonValue] | None
+
+
+class EventPage(BaseModel):
+    events: list[UsageEvent]
+    next_cursor: str | None
+
+
 @router.get("/summary")
 async def usage_summary(
     window: WindowQuery, tenant_id: TenantId, state: State, metric: MetricQuery = None
@@ -171,3 +202,49 @@ async def usage_timeseries(
             TIMESERIES, tenant_id, window.start, window.end, _metric_id(metric), granularity
         )
     return TimeseriesResponse(granularity=granularity, buckets=[Bucket(**row) for row in rows])
+
+
+@router.get("/events")
+async def usage_events(
+    window: WindowQuery,
+    tenant_id: TenantId,
+    state: State,
+    metric: MetricQuery = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 50,
+    cursor: Annotated[str | None, Query(description="`next_cursor` of the previous page.")] = None,
+) -> EventPage:
+    """Raw events in [from, to), newest first."""
+    upper = EventCursor(occurred_at=window.end, id=0)
+    if cursor is not None:
+        try:
+            upper = min(upper, EventCursor.decode(cursor))
+        except ValueError as error:
+            raise _invalid("cursor", "not a cursor returned by this endpoint") from error
+    async with tenant_transaction(state.pools.app, tenant_id) as conn:
+        rows = await conn.fetch(
+            EVENTS_PAGE,
+            tenant_id,
+            window.start,
+            upper.occurred_at,
+            upper.id,
+            _metric_id(metric),
+            limit + 1,
+        )
+    page = rows[:limit]
+    return EventPage(
+        events=[
+            UsageEvent(
+                event_id=row["event_id"],
+                metric=METRIC_NAMES[row["metric_id"]],
+                quantity=row["quantity"],
+                occurred_at=row["occurred_at"],
+                metadata=row["metadata"],
+            )
+            for row in page
+        ],
+        next_cursor=(
+            EventCursor(occurred_at=page[-1]["occurred_at"], id=page[-1]["id"]).encode()
+            if len(rows) > limit
+            else None
+        ),
+    )
