@@ -23,6 +23,9 @@ INSERT INTO metrics (id, name, unit) VALUES
     (3, 'llm_tokens', 'tokens'),
     (4, 'tts_chars', 'characters');
 
+-- Four rows never reach autovacuum's analyze threshold; without statistics the planner assumes 860.
+ANALYZE metrics;
+
 CREATE TABLE tenants (
     id           INT PRIMARY KEY,
     slug         TEXT NOT NULL UNIQUE,
@@ -101,14 +104,18 @@ CREATE INDEX usage_hourly_deltas_tenant_bucket_idx
     ON usage_hourly_deltas (tenant_id, bucket_hour, metric_id);
 
 -- The compactor folds deltas into this table. Readers sum both.
+-- The primary key INCLUDEs the two totals so range reads are index-only: the heap fills in time
+-- order across all tenants, so one tenant's 90 days would otherwise touch a heap page per hour.
+-- The price is that compactor updates cannot be HOT. Index-only scans need a current visibility
+-- map, hence the eager autovacuum thresholds.
 CREATE TABLE usage_hourly (
     tenant_id    INT NOT NULL,
     metric_id    SMALLINT NOT NULL,
     bucket_hour  TIMESTAMPTZ NOT NULL,
     quantity_sum BIGINT NOT NULL,
     event_count  BIGINT NOT NULL,
-    PRIMARY KEY (tenant_id, bucket_hour, metric_id)
-);
+    PRIMARY KEY (tenant_id, bucket_hour, metric_id) INCLUDE (quantity_sum, event_count)
+) WITH (autovacuum_vacuum_scale_factor = 0.02, autovacuum_vacuum_insert_scale_factor = 0.02);
 
 -- Tenant isolation ----------------------------------------------------------------------------
 -- app_user sees and writes only rows of the tenant named by the transaction-local setting

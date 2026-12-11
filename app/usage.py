@@ -14,11 +14,13 @@ from app.metrics import METRIC_IDS, Metric
 router = APIRouter(prefix="/v1/usage", tags=["usage"])
 
 METRIC_NAMES: Final = {metric_id: metric for metric, metric_id in METRIC_IDS.items()}
+BUCKET_WIDTH: Final = {"hour": timedelta(hours=1), "day": timedelta(days=1)}
 MAX_TIMESERIES_SPAN: Final = {"hour": timedelta(days=31), "day": timedelta(days=366)}
 
 # Exact for any [from, to): whole hours come from the rollup plus not-yet-compacted deltas, and
 # the partial hour at each end comes from the raw events of that hour. It is one statement, so
-# all four sources are read from the same snapshot (see app/compactor.py).
+# all four sources are read from the same snapshot (see app/compactor.py). Each source is
+# aggregated before the join, which keeps thousands of rollup rows out of the join.
 #   $1 tenant   $2 from   $3 first whole hour   $4 end of last whole hour   $5 to   $6 metric
 SUMMARY: Final = """
 SELECT m.name AS metric,
@@ -27,33 +29,40 @@ SELECT m.name AS metric,
        COALESCE(SUM(u.events), 0)::bigint AS event_count
 FROM metrics m
 LEFT JOIN (
-    SELECT metric_id, quantity_sum AS quantity, event_count AS events
+    SELECT metric_id, SUM(quantity_sum) AS quantity, SUM(event_count) AS events
     FROM usage_hourly
     WHERE tenant_id = $1 AND bucket_hour >= $3 AND bucket_hour < $4
+    GROUP BY metric_id
     UNION ALL
-    SELECT metric_id, quantity_sum, event_count
+    SELECT metric_id, SUM(quantity_sum), SUM(event_count)
     FROM usage_hourly_deltas
     WHERE tenant_id = $1 AND bucket_hour >= $3 AND bucket_hour < $4
+    GROUP BY metric_id
     UNION ALL
-    SELECT metric_id, quantity, 1
+    SELECT metric_id, SUM(quantity), COUNT(*)
     FROM usage_events
     WHERE tenant_id = $1 AND occurred_at >= $2 AND occurred_at < $3
+    GROUP BY metric_id
     UNION ALL
-    SELECT metric_id, quantity, 1
+    SELECT metric_id, SUM(quantity), COUNT(*)
     FROM usage_events
     WHERE tenant_id = $1 AND occurred_at >= $4 AND occurred_at < $5
+    GROUP BY metric_id
 ) u ON u.metric_id = m.id
 WHERE $6::smallint IS NULL OR m.id = $6
 GROUP BY m.id
 ORDER BY m.id
 """
 
-#   $1 tenant   $2 from   $3 to   $4 metric   $5 'hour' | 'day'
+# Aggregates by metric_id and leaves the name lookup to the caller: joining `metrics` first made
+# the 90-day query three times slower. date_bin is plain integer arithmetic from a UTC origin, so
+# buckets do not depend on the session time zone.
+#   $1 tenant   $2 from   $3 to   $4 metric   $5 bucket width
 TIMESERIES: Final = """
-SELECT date_trunc($5, u.bucket_hour, 'UTC') AS bucket,
-       m.name AS metric,
-       SUM(u.quantity_sum)::bigint AS total_quantity,
-       SUM(u.event_count)::bigint AS event_count
+SELECT date_bin($5::interval, bucket_hour, TIMESTAMPTZ '2000-01-01 00:00:00+00') AS bucket,
+       metric_id,
+       SUM(quantity_sum)::bigint AS total_quantity,
+       SUM(event_count)::bigint AS event_count
 FROM (
     SELECT metric_id, bucket_hour, quantity_sum, event_count
     FROM usage_hourly
@@ -63,10 +72,9 @@ FROM (
     FROM usage_hourly_deltas
     WHERE tenant_id = $1 AND bucket_hour >= $2 AND bucket_hour < $3
 ) u
-JOIN metrics m ON m.id = u.metric_id
-WHERE $4::smallint IS NULL OR u.metric_id = $4
-GROUP BY bucket, m.id
-ORDER BY bucket, m.id
+WHERE $4::smallint IS NULL OR metric_id = $4
+GROUP BY bucket, metric_id
+ORDER BY bucket, metric_id
 """
 
 # Keyset pagination: no OFFSET, so page 1,000 costs the same as page 1. The plain bounds on
@@ -199,9 +207,25 @@ async def usage_timeseries(
         raise _invalid("to", f"range for granularity={granularity} is limited to {limit} days")
     async with tenant_transaction(state.pools.app, tenant_id) as conn:
         rows = await conn.fetch(
-            TIMESERIES, tenant_id, window.start, window.end, _metric_id(metric), granularity
+            TIMESERIES,
+            tenant_id,
+            window.start,
+            window.end,
+            _metric_id(metric),
+            BUCKET_WIDTH[granularity],
         )
-    return TimeseriesResponse(granularity=granularity, buckets=[Bucket(**row) for row in rows])
+    return TimeseriesResponse(
+        granularity=granularity,
+        buckets=[
+            Bucket(
+                bucket=row["bucket"],
+                metric=METRIC_NAMES[row["metric_id"]],
+                total_quantity=row["total_quantity"],
+                event_count=row["event_count"],
+            )
+            for row in rows
+        ],
+    )
 
 
 @router.get("/events")

@@ -5,7 +5,8 @@ from uuid import uuid4
 import asyncpg
 import pytest
 
-from app.db import tenant_transaction
+from app.config import Settings
+from app.db import open_pools, tenant_transaction
 from tests.factories import hours_ago, insert_usage_rows
 
 USAGE_TABLES = ("usage_events", "usage_hourly_deltas", "usage_hourly")
@@ -67,6 +68,28 @@ async def test_tenant_context_ends_with_the_transaction(
             await conn.execute("SELECT set_config('app.current_tenant_id', '1', true)")
             assert await conn.fetchval("SELECT count(*) FROM usage_events") == 3
         assert await conn.fetchval("SELECT count(*) FROM usage_events") == 0
+
+
+async def test_abandoned_transaction_does_not_leak_its_tenant_to_the_next_borrower(
+    admin: asyncpg.Pool, settings: Settings
+) -> None:
+    await insert_usage_rows(admin, tenant_id=1, count=3)
+    pools = await open_pools(
+        settings.model_copy(update={"app_pool_min_size": 1, "app_pool_max_size": 1})
+    )
+    try:
+        async with pools.app.acquire() as conn:
+            await conn.execute("BEGIN")
+            await conn.execute("SELECT set_config('app.current_tenant_id', '1', true)")
+            assert await conn.fetchval("SELECT count(*) FROM usage_events") == 3
+
+        async with pools.app.acquire() as same_connection:
+            in_transaction = same_connection.is_in_transaction()
+            visible = await same_connection.fetchval("SELECT count(*) FROM usage_events")
+    finally:
+        await pools.close()
+
+    assert (in_transaction, visible) == (False, 0)
 
 
 async def test_writing_another_tenants_event_is_rejected(app_pool: asyncpg.Pool) -> None:

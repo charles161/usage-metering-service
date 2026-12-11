@@ -1,7 +1,8 @@
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from typing import cast
 
 import asyncpg
 from asyncpg.pool import PoolConnectionProxy
@@ -25,6 +26,16 @@ async def _init_connection(conn: asyncpg.Connection) -> None:
     await conn.set_type_codec("jsonb", encoder=json.dumps, decoder=json.loads, schema="pg_catalog")
 
 
+async def _nothing_to_reset(_conn: asyncpg.Connection) -> None:
+    """Pool `reset` hook for the app pool.
+
+    asyncpg's default sends RESET ALL on every release, one extra round trip per request. Request
+    handlers reach the database only through `tenant_transaction`, whose state is
+    transaction-local, so there is no session state to reset. asyncpg still rolls back a
+    transaction that was left open before it calls this hook.
+    """
+
+
 async def open_pools(settings: Settings) -> Pools:
     server_settings = {"timezone": "UTC", "application_name": "usage-metering-api"}
     app = await asyncpg.create_pool(
@@ -32,6 +43,8 @@ async def open_pools(settings: Settings) -> Pools:
         min_size=settings.app_pool_min_size,
         max_size=settings.app_pool_max_size,
         init=_init_connection,
+        # asyncpg awaits this hook; asyncpg-stubs declares it as a plain function.
+        reset=cast(Callable[[asyncpg.Connection], None], _nothing_to_reset),
         server_settings=server_settings,
     )
     admin = await asyncpg.create_pool(

@@ -32,7 +32,9 @@ WITH incoming AS (
     FROM incoming
     ORDER BY event_id, occurred_at
     ON CONFLICT (tenant_id, event_id, occurred_at) DO NOTHING
-    RETURNING metric_id, date_trunc('hour', occurred_at, 'UTC') AS bucket_hour, quantity
+    RETURNING metric_id,
+              date_bin('1 hour', occurred_at, TIMESTAMPTZ '2000-01-01 00:00:00+00') AS bucket_hour,
+              quantity
 ), delta AS (
     INSERT INTO usage_hourly_deltas (tenant_id, metric_id, bucket_hour, quantity_sum, event_count)
     SELECT $1, metric_id, bucket_hour, SUM(quantity), COUNT(*)

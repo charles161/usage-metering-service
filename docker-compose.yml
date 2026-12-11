@@ -13,9 +13,9 @@ services:
     command:
       - postgres
       - -c
-      - shared_buffers=2GB
+      - shared_buffers=4GB
       - -c
-      - effective_cache_size=8GB
+      - effective_cache_size=10GB
       - -c
       - work_mem=32MB
       - -c
