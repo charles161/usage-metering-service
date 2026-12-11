@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     max_future_skew_seconds: int = 3600
     partition_lookahead_days: int = 14
 
+    partition_check_interval_seconds: float = 3600.0
+
+    compactor_enabled: bool = True
+    compactor_interval_seconds: float = 2.0
+    compactor_batch_size: int = 10_000
+
     api_key_cache_ttl_seconds: float = 60.0
     api_key_cache_max_size: int = 10_000
 

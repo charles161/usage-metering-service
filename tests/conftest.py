@@ -27,6 +27,7 @@ def settings() -> Settings:
     return Settings(
         admin_database_url=_on_database(admin, TEST_DATABASE),
         app_database_url=_on_database(app, TEST_DATABASE),
+        compactor_enabled=False,
         demo_tenants=DEMO_TENANTS,
     )
 

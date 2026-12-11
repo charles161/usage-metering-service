@@ -4,7 +4,7 @@ import asyncpg
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel
 
-from app.state import State
+from app.deps import State
 
 router = APIRouter(tags=["health"])
 

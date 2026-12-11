@@ -1,6 +1,7 @@
 """Direct-to-table fixtures, written as the admin role (bypasses RLS)."""
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import uuid4
 
 import asyncpg
@@ -8,6 +9,21 @@ import asyncpg
 
 def hours_ago(hours: float) -> datetime:
     return datetime.now(UTC) - timedelta(hours=hours)
+
+
+def event(**overrides: Any) -> dict[str, Any]:
+    """A valid event payload for POST /v1/events."""
+    payload: dict[str, Any] = {
+        "event_id": str(uuid4()),
+        "metric": "llm_tokens",
+        "quantity": 100,
+        "occurred_at": hours_ago(1).isoformat(),
+    }
+    return payload | overrides
+
+
+def auth(api_key: str) -> dict[str, str]:
+    return {"X-API-Key": api_key}
 
 
 async def insert_usage_rows(admin: asyncpg.Pool, tenant_id: int, count: int) -> None:
